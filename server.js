@@ -4,10 +4,10 @@ import { Readable } from 'node:stream';
 import { handleView, handleAsset } from './lib/reader.js';
 
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || (process.env.RENDER ? '0.0.0.0' : '127.0.0.1');
 const INDEX = fs.readFileSync(new URL('./index.html', import.meta.url));
 
-function toRequest(req, url) {
+async function toRequest(req, url) {
   const headers = new Headers();
   for (const [key, value] of Object.entries(req.headers)) {
     if (value === undefined) continue;
@@ -18,18 +18,12 @@ function toRequest(req, url) {
     }
   }
   const init = { method: req.method, headers };
-  if (req.method === 'GET' || req.method === 'HEAD') {
-    return Promise.resolve(new Request(url.href, init));
-  }
-  return new Promise((resolve, reject) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
     const chunks = [];
-    req.on('data', (chunk) => chunks.push(chunk));
-    req.on('end', () => {
-      init.body = Buffer.concat(chunks);
-      resolve(new Request(url.href, init));
-    });
-    req.on('error', reject);
-  });
+    for await (const chunk of req) chunks.push(chunk);
+    init.body = Buffer.concat(chunks);
+  }
+  return new Request(url.href, init);
 }
 
 function sendWeb(res, webRes) {
@@ -54,7 +48,7 @@ const server = http.createServer(async (req, res) => {
       res.end('ok');
       return;
     }
-    if (path === '/') {
+    if (path === '/' || path === '/index.html') {
       const headers = {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'no-store',
@@ -62,7 +56,7 @@ const server = http.createServer(async (req, res) => {
         'referrer-policy': 'no-referrer'
       };
       res.writeHead(200, headers);
-      res.end(req.method === 'HEAD' ? undefined : INDEX);
+      res.end(INDEX);
       return;
     }
     if (path === '/read') {
