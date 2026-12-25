@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#15121f">
+  <title>Thesis</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar" id="toolbar" hidden>
+    <a class="brand" href="/" aria-label="Thesis home">Thesis</a>
+    <button class="bar-btn" id="backButton" type="button" aria-label="Go back in the site">Back</button>
+    <form id="openForm" class="row" autocomplete="off">
+      <label class="sr-only" for="urlInput">Web address</label>
+      <input id="urlInput" name="url" type="text" inputmode="url" placeholder="Type a web address" spellcheck="false" autocapitalize="off" autocomplete="off">
+      <button id="goButton" type="submit">Go</button>
+    </form>
+  </header>
+
+  <main class="stage">
+    <section id="welcome" class="welcome">
+      <div class="card">
+        <p class="brand-label">Thesis</p>
+        <h1>Open a website.</h1>
+        <p class="lead">Type a web address to view the page here.</p>
+        <form id="homeForm" class="row" autocomplete="off">
+          <label class="sr-only" for="homeInput">Web address</label>
+          <input id="homeInput" name="url" type="text" inputmode="url" placeholder="Type a web address" spellcheck="false" autocapitalize="off" autocomplete="off">
+          <button id="homeGo" type="submit">Go</button>
+        </form>
+        <div class="examples" aria-label="Examples">
+          <button type="button" class="example" data-url="https://en.wikipedia.org/">Wikipedia</button>
+          <button type="button" class="example" data-url="https://www.nasa.gov/">NASA</button>
+          <button type="button" class="example" data-url="https://www.bbc.com/news">BBC News</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite">Starting…</p>
+        <p class="fine">Personal project. Keeps no logs. Do not sign in to important accounts here.</p>
+      </div>
+    </section>
+    <iframe id="page-frame" title="Page view" hidden allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture; pointer-lock" allowfullscreen></iframe>
+  </main>
+
+  <script src="/scramjet/scramjet.js"></script>
+  <script src="/controller/controller.api.js"></script>
+  <script src="/adblock.js"></script>
+  <script src="/transport.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
