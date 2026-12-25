@@ -1,8 +1,6 @@
-name: Keep reader awake
+name: Ping the reader
 
 on:
-  schedule:
-    - cron: '*/10 11-22 * * 1-5'
   workflow_dispatch:
 
 jobs:
