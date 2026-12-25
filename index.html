@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Notes</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f2ee; color: #1c1b19; }
+    .wrap { max-width: 560px; margin: 14vh auto 0; padding: 0 18px; }
+    .brand { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #6b665c; margin: 0 0 10px; }
+    h1 { font-size: 30px; margin: 0 0 12px; }
+    .lead { color: #55514a; margin: 0 0 18px; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; padding: 12px 14px; font-size: 16px; border: 1px solid #c9c4b9; border-radius: 8px; background: #fff; }
+    button { padding: 12px 18px; font-size: 16px; border: 0; border-radius: 8px; background: #1c1b19; color: #fff; cursor: pointer; }
+    .fine { color: #8a857c; font-size: 12px; margin: 14px 0 0; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="brand">Notes</p>
+    <h1>Open a page.</h1>
+    <p class="lead">Type a web address to read it here.</p>
+    <form id="f" autocomplete="off">
+      <input id="q" type="text" inputmode="url" placeholder="Type a web address" spellcheck="false" autocapitalize="off" autocomplete="off">
+      <button type="submit">Go</button>
+    </form>
+    <p class="fine">Personal project. Keeps no logs.</p>
+  </main>
+  <script>
+    (function () {
+      var f = document.getElementById('f');
+      var q = document.getElementById('q');
+      function enc(s) {
+        var b = new TextEncoder().encode(s);
+        var bin = '';
+        for (var i = 0; i < b.length; i += 1) bin += String.fromCharCode(b[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+      function norm(v) {
+        v = String(v || '').trim();
+        if (!v) return '';
+        if (/^https?:\/\//i.test(v)) { try { return new URL(v).href; } catch (e) { return ''; } }
+        if (/^[a-z0-9-]+(\.[a-z0-9-]+)+([:\/?#].*)?$/i.test(v)) { try { return new URL('https://' + v).href; } catch (e) { return ''; } }
+        return 'https://www.bing.com/search?q=' + encodeURIComponent(v);
+      }
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var u = norm(q.value);
+        if (!u) { q.focus(); return; }
+        window.location.href = '/read?u=' + enc(u);
+      });
+    })();
+  </script>
+</body>
+</html>
