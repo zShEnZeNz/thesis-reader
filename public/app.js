@@ -2,9 +2,9 @@
   'use strict';
 
   // Encode the target address with base64url. Page URLs then do not show the
-  // site name to network filters. scramjet.js has five small edits so the $io
+  // site name to network filters. engine.js has five small edits so the $io
   // and $rfs query-param URL values use this codec (encode in rewrite/redirect,
-  // decode in the request parser). Keep them if you update scramjet.js.
+  // decode in the request parser). Keep them if you update engine.js.
   function codecEncode(value) {
     if (!value) return value;
     var bytes = new TextEncoder().encode(String(value));
@@ -64,7 +64,7 @@
     if (/^\/\//.test(text)) {
       try { return new URL('https:' + text).href; } catch (err) { return ''; }
     }
-    if (/^[\w-]+(\.[\w-]+)+(:\\d+)?(\/.*)?$/i.test(text)) {
+    if (/^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/i.test(text)) {
       try { return new URL('https://' + text).href; } catch (err) { return ''; }
     }
     return 'https://lite.duckduckgo.com/lite/?q=' + encodeURIComponent(text);
@@ -111,9 +111,11 @@
 
       var cfg = window.$scramjetController.config;
       cfg.prefix = '/~/view/';
-      cfg.scramjetPath = '/scramjet/scramjet.js';
-      cfg.wasmPath = '/scramjet/scramjet.wasm';
+      cfg.scramjetPath = '/engine/engine.js';
+      cfg.wasmPath = '/engine/engine.wasm';
       cfg.injectPath = '/controller/controller.inject.js';
+      cfg.virtualWasmPath = 'engine.wasm.js';
+      cfg.maskedfiles = ['inject.js', 'engine.wasm.js'];
       cfg.codec = { encode: codecEncode, decode: codecDecode };
 
       var transport = new window.ThesisTransport('/api/v3/');

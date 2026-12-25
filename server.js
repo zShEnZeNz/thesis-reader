@@ -453,8 +453,8 @@ function serveFile(req, res, pathname) {
       return;
     }
     const ext = path.extname(file).toLowerCase();
-    const type = MIME[ext] || 'application/octet-stream';
-    const cacheable = ext === '.wasm' || ext === '.svg' || ext === '.png' || ext === '.ico' || file.endsWith('scramjet.wasm.js');
+    const type = path.basename(file) === 'LICENSE' ? 'text/plain; charset=utf-8' : (MIME[ext] || 'application/octet-stream');
+    const cacheable = ext === '.wasm' || ext === '.svg' || ext === '.png' || ext === '.ico' || file.endsWith('engine.wasm.js');
     res.writeHead(200, {
       'content-type': type,
       'content-length': stat.size,
@@ -472,7 +472,7 @@ function serveFile(req, res, pathname) {
 
 /* ---------- server ---------- */
 
-const server = http.createServer(async function (req, res) {
+const server = http.createServer({ maxHeaderSize: 65536 }, async function (req, res) {
   try {
     const hostHeader = req.headers.host || '127.0.0.1';
     let parsed;
@@ -493,8 +493,8 @@ const server = http.createServer(async function (req, res) {
       await handleBare(req, res);
       return;
     }
-    if (pathname.startsWith(ROUTE_PREFIX) && pathname.endsWith('/scramjet.wasm.js')) {
-      serveFile(req, res, '/scramjet/scramjet.wasm.js');
+    if (pathname.startsWith(ROUTE_PREFIX) && pathname.endsWith('/engine.wasm.js')) {
+      serveFile(req, res, '/engine/engine.wasm.js');
       return;
     }
     serveFile(req, res, pathname);
@@ -523,7 +523,16 @@ server.on('upgrade', function (req, socket, head) {
 });
 
 server.on('clientError', function (err, socket) {
-  try { socket.destroy(); } catch (e) { /* ignore */ }
+  try {
+    if (!socket.writable || (err && err.code === 'ECONNRESET')) {
+      socket.destroy();
+      return;
+    }
+    const status = err && err.code === 'HPE_HEADER_OVERFLOW' ? '431 Request Header Fields Too Large' : '400 Bad Request';
+    socket.end('HTTP/1.1 ' + status + '\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+  } catch (e) {
+    try { socket.destroy(); } catch (e2) { /* ignore */ }
+  }
 });
 
 server.listen(PORT, HOST, function () {
